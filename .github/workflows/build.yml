@@ -1,0 +1,63 @@
+name: Build
+
+# Every push and pull request is built and tested on Windows.
+# Pushing a tag such as v0.2.0 also publishes a release with the exe.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  TARGET: x86_64-pc-windows-msvc
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches Cargo.toml
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+      - run: rustup toolchain install stable --profile minimal --target "$TARGET" && rustup default stable
+      - run: cargo test --locked --target "$TARGET"
+      - run: cargo build --release --locked --target "$TARGET"
+      - name: Package
+        run: |
+          mkdir dist
+          cp "target/$TARGET/release/audio-tray.exe" dist/
+          cd dist
+          7z a audio-tray-windows.zip audio-tray.exe
+          sha256sum audio-tray.exe audio-tray-windows.zip | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: audio-tray-windows
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: audio-tray-windows
+          path: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "Audio Tray $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

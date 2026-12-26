@@ -17,6 +17,13 @@ self-contained exe (about 300 KB), no installer, no background polling.
 Windows 11 hides new tray icons behind the `^` arrow; drag it out to pin it.
 Running the exe a second time opens the shortcuts window.
 
+## Download
+
+Get `audio-tray-windows.zip` from the
+[latest release](https://github.com/vallenrod/audio-tray/releases/latest) and
+extract it. The exe is unsigned, so SmartScreen may warn on first run: choose
+*More info*, then *Run anyway*.
+
 ## Build
 
 On Windows, with [Rust](https://rustup.rs) and the Visual Studio C++ build tools:
@@ -27,6 +34,9 @@ From Linux, with `gcc-mingw-w64-x86-64` installed:
 
     rustup target add x86_64-pc-windows-gnu
     cargo build --release --target x86_64-pc-windows-gnu
+
+To publish a release, set `version` in `Cargo.toml`, commit, then push a matching
+tag such as `v0.2.0`. GitHub Actions builds the exe and attaches it.
 
 ## Notes
 
