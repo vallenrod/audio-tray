@@ -36,7 +36,8 @@ From Linux, with `gcc-mingw-w64-x86-64` installed:
     cargo build --release --target x86_64-pc-windows-gnu
 
 To publish a release, set `version` in `Cargo.toml`, commit, then push a matching
-tag such as `v0.2.0`. GitHub Actions builds the exe and attaches it.
+tag such as `v0.2.0`, or create it on GitHub under *Releases > Draft a new
+release*. GitHub Actions builds the exe and attaches it a few minutes later.
 
 ## Notes
 
